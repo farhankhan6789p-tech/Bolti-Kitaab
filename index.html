@@ -1,0 +1,457 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Bolti Kitaab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+  if (typeof window.speechSynthesis === 'undefined') {
+    window.speechSynthesis = {
+      speaking: false,
+      pending: false,
+      paused: false,
+      onvoiceschanged: null,
+      getVoices: function () { return []; },
+      speak: function (u) {
+        if (u && typeof u.onend === 'function') setTimeout(u.onend, 50);
+      },
+      cancel: function () {},
+      pause: function () {},
+      resume: function () {}
+    };
+  }
+  if (typeof window.SpeechSynthesisUtterance === 'undefined') {
+    window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+  }
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3E9D2;--pg:#FAF6EE;--tx:#3a2e1c;--ac:#B45309;--bd:#dccaa0;--fs:20px}
+body.night{--bg:#14151a;--pg:#1d1f27;--tx:#e8e6df;--ac:#fb923c;--bd:#2c2f3a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px system-ui,sans-serif;padding-bottom:84px}
+main{max-width:680px;margin:0 auto;padding:12px}h1{margin:10px 0}
+select,input,textarea{background:var(--pg);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:12px;width:100%;font:inherit}
+input[type=radio]{width:auto}input[type=range]{padding:0}
+.card{background:var(--pg);border:1px solid var(--bd);border-radius:16px;padding:14px}
+.btn{min-height:50px;min-width:50px;border:0;border-radius:14px;background:var(--ac);color:#fff;font:600 17px system-ui;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+body.night .btn{color:#111}.btn.alt{background:var(--pg);color:var(--tx);border:1px solid var(--bd)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.col{display:grid;gap:10px}.mu{opacity:.7;font-size:14px}
+#msg{position:sticky;top:0;z-index:30;padding:10px 12px;border-radius:12px;background:#1e40af;color:#fff;margin-bottom:8px}#msg.err{background:#b91c1c}
+.shelf{display:grid;gap:12px;margin-top:12px}.book{display:flex;gap:12px;align-items:center}
+.cover{width:70px;height:96px;border-radius:6px 12px 12px 6px;background:linear-gradient(135deg,#b45309,#78350f);color:#fde68a;display:grid;place-items:center;font-size:30px;box-shadow:3px 3px 8px #0004;flex:none}
+.bar{height:8px;background:#0002;border-radius:4px;margin-top:6px}.bar i{display:block;height:8px;border-radius:4px;background:var(--ac)}
+#pgtxt.anim{animation:turn .35s ease}@keyframes turn{from{transform:rotateY(var(--d,40deg));opacity:.3}to{transform:none;opacity:1}}
+#pfoot{text-align:center;font-size:14px;opacity:.7;margin-top:12px}
+#cv{display:block;margin:0 auto;width:240px;height:240px}
+#chat{max-height:200px;overflow:auto;display:grid;gap:6px;margin:8px 0}
+.b{padding:8px 12px;border-radius:14px;max-width:88%}.b.bot{background:#dbeafe;color:#0f172a;justify-self:start}.b.me{background:var(--ac);color:#fff;justify-self:end}
+#cue{font-size:24px;font-weight:700;text-align:center;margin:6px 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--pg);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;color:var(--tx);padding:10px 0;font-size:13px;cursor:pointer}nav b{display:block;font-size:24px}
+[hidden]{display:none!important}
+.nv{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;margin:8px 0}.nv input{margin:0}
+#pgbox{padding:18px 14px 12px;touch-action:pan-y;background:var(--pg);border:1px solid var(--bd);border-radius:3px 10px 10px 3px;box-shadow:inset 10px 0 16px -12px #0006,0 1px 0 var(--pg),3px 4px 0 -1px var(--bd),0 10px 26px #0003;font-family:'Source Serif 4','Noto Sans Devanagari',Georgia,serif}
+#chh{display:flex;justify-content:space-between;gap:10px;border-bottom:3px double var(--tx);padding-bottom:8px;font-size:14px}
+.e{display:grid;grid-template-columns:2.4em 1fr 1fr;gap:6px;padding:12px 4px;font-size:var(--fs);line-height:1.55;align-items:start}
+.e:nth-child(even){background:#8b6b2a12}.e.on{background:#fde04766}.e>small{font-size:13px;opacity:.6;padding-top:5px}.e .tag{grid-column:2/-1;font-size:13px;font-style:italic;opacity:.7}
+.c{overflow-wrap:anywhere}.say{border:1px solid var(--bd);background:var(--pg);color:var(--ac);border-radius:50%;width:36px;height:36px;margin-left:6px;cursor:pointer;vertical-align:middle;font-size:16px;padding:0}
+#pfoot{border-top:1px solid var(--bd);padding-top:8px}
+#chh{border-bottom:3px double #B89352}.bdg{border:1px solid #B89352;border-radius:20px;padding:1px 8px;white-space:nowrap}
+.e{grid-template-columns:1.8em minmax(0,1fr) minmax(0,1fr)}.c>span{display:block}.pr{font-size:.85em;opacity:.75}.sg.on{background:#fde047;color:#000}
+.say{width:32px;height:32px}h3{margin:18px 0 6px;border-bottom:1px solid #B89352}.fx{background:#3b82f61a;border-left:4px solid #3b82f6;padding:10px;margin:8px 0;border-radius:6px}.ch,.hv{display:inline-block;padding:0 6px;border-radius:6px;background:#3b82f62b}.hv{background:#f59e0b55;font-weight:600}
+</style></head><body>
+<main><div id="msg" hidden></div>
+<section id="v-book" hidden><style>
+#tbc{margin-bottom:12px;border:2px solid #B89352;box-shadow:0 6px 18px #0003}
+#tbs{perspective:1400px;position:relative;touch-action:pan-y}
+#tbp{background:#FBF6E9;color:#33270f;border:1px solid #B89352;border-radius:4px 16px 16px 4px;box-shadow:inset 14px 0 18px -14px #0007,0 10px 26px #0004;padding:44px 14px 52px;min-height:65vh;font-family:'Source Serif 4','Noto Sans Devanagari',serif;transform-origin:left center}
+#tbp h2{margin:0 0 6px;text-align:center;border-bottom:3px double #B89352}
+.tl{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:9px 0;border-bottom:1px solid #b8935255;line-height:1.5}
+.ts{border:0;background:none;cursor:pointer;font-size:16px;padding:2px 4px}
+.tf{margin:7px 0;font:13px system-ui}.tf i{display:inline-block;font-style:normal;border-radius:8px;padding:3px 7px;margin:2px}
+.c1{background:#dbeafe}.c2{background:#fde68a}.c3{background:#bbf7d0}.c4{background:#fbcfe8}
+.tx{background:#fee2e2;border-left:4px solid #b91c1c;padding:10px;margin:12px 0}
+.ta{position:absolute;bottom:8px;z-index:2;width:42px;height:38px;border:1px solid #B89352;border-radius:10px;background:#FBF6E9;color:#78350f;font-size:22px;cursor:pointer}
+</style>
+<button class="btn alt" id="tbb">← Library</button>
+<div id="tbs" style="margin-top:10px"><div id="tbp"></div><button class="ta" id="tbl" style="left:8px" aria-label="Previous page">‹</button><button class="ta" id="tbr" style="right:8px" aria-label="Next page">›</button></div>
+<input type="range" id="tbx" min="0" max="13" aria-label="Page"><div id="tbn" class="mu" style="text-align:center"></div></section>
+<section id="v-lib"><h1>📚 Bolti Kitaab</h1>
+<div class="card book" id="tbc"><div class="cover">📘</div><div style="flex:1;min-width:0"><b>Complete Tense Book (Basic to Advanced)</b><div class="mu">📌 हमेशा साथ · 14 pages</div><div class="row" style="margin-top:8px"><button class="btn" id="tbo">📘 किताब खोलें (Open Book)</button><button class="btn alt" id="tbg">🎓 इसी टेंस की प्रैक्टिस (Practice with Guru)</button></div></div></div>
+<div class="card col"><b>Add a book</b>
+<label class="row"><input type="radio" name="ut" value="exist" checked style="flex:0"> Add into an existing book</label><select id="ub"></select>
+<label class="row"><input type="radio" name="ut" value="new" style="flex:0"> Create a new book</label>
+<div class="row"><input id="un" placeholder="Book name"><input id="us" placeholder="Subject tag (e.g. English)"></div>
+<label class="btn">⬆️ Choose PDF file(s)<input id="up" type="file" accept="application/pdf,.pdf" multiple hidden></label>
+<button class="btn alt" id="pt">📝 Paste Text / Add Sample Book</button>
+<div id="pbox" hidden class="col"><textarea id="ptxt" rows="5" placeholder="One per line: English = हिंदी"></textarea><div class="row"><button class="btn" id="padd">Add pasted text</button><button class="btn alt" id="psam">Add Sample Book</button></div></div></div>
+<div id="shelf" class="shelf"></div></section>
+<section id="v-read" hidden><div class="row"><button class="btn alt" style="flex:0" onclick="show('lib')">⬅️</button><select id="rc"></select></div><div class="nv"><button class="btn pv" aria-label="Previous page">◀</button><input class="sl" type="range" min="0" value="0" aria-label="Jump to page"><button class="btn nx" aria-label="Next page">▶</button></div>
+<div id="pgbox"><div id="chh"></div><div id="pgtxt"></div><div id="pfoot"></div></div><div class="nv"><button class="btn pv" aria-label="Previous page">◀</button><input class="sl" type="range" min="0" value="0" aria-label="Jump to page"><button class="btn nx" aria-label="Next page">▶</button></div>
+<div class="row"><button class="btn" id="rd">🔊 Read page</button><button class="btn alt" id="sp">1.0x</button><button class="btn alt" id="fz">A±</button></div></section>
+
+<section id="v-tutor" hidden><h1>🎓 Tutor</h1>
+<div id="setup" class="card col"><select id="ts" aria-label="Subject"></select><select id="tb"></select><div id="tsub" class="mu"></div>
+<div class="row"><label><input type="radio" name="sc" value="ch" checked style="flex:0"> Batch</label><label><input type="radio" name="sc" value="pg" style="flex:0"> Page range</label></div>
+<select id="tc"></select><div class="row" id="prg" hidden><input id="pa" type="number" min="1" placeholder="From page"><input id="pb" type="number" min="1" placeholder="To page"></div>
+<div class="row"><input id="tn" type="number" min="1" max="60" value="10" aria-label="Number of items"><button class="btn alt" data-n="5">5</button><button class="btn alt" data-n="10">10</button><button class="btn alt" data-n="15">15</button></div>
+<select id="tm"><option value="mix">Mixed Hindi + English conversation</option><option value="h2e">Hindi → English only</option><option value="e2h">English → Hindi only</option></select>
+<button class="btn" id="tstart">🎤 Start Talking</button><button class="btn alt" id="trev" hidden></button><div id="tst" class="mu"></div></div>
+<div id="sess" hidden><canvas id="cv" width="480" height="480"></canvas><div id="cue"></div><div id="prog" class="mu" style="text-align:center"></div><div id="chat"></div>
+<div class="row"><input id="tin" placeholder="Type your answer here"><button class="btn" id="tsend" style="flex:0">➤</button><button class="btn" id="tmic" style="flex:0">🎤</button></div>
+<div id="st" class="mu" style="text-align:center;margin:6px"></div><div class="row"><button class="btn alt" id="tskip">Skip</button><button class="btn alt" id="tstop">⏹ Stop</button></div></div>
+<div id="sum" class="card" hidden></div></section>
+<section id="v-set" hidden><h1>⚙️ Settings</h1><div class="card col">
+<label>Accent<select id="acc"><option value="en-IN">English (India)</option><option value="en-US">English (US)</option></select></label>
+<label>Voice speed<select id="rate"><option value="0.7">0.7x</option><option value="1">1.0x</option></select></label>
+<label>Theme<select id="th"><option value="paper">Cream paper</option><option value="night">Night</option></select></label>
+<label>Font size<input id="fs" type="range" min="16" max="26"></label></div></section></main>
+<nav><button onclick="show('lib')"><b>📚</b>Library</button><button onclick="show('tutor')"><b>🎓</b>Tutor</button><button onclick="show('set')"><b>⚙️</b>Settings</button></nav>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const q=x=>document.querySelector(x),get=k=>{try{return+localStorage.getItem(k)||0}catch(e){return 0}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+// name, हिंदी पहचान, trigger, helper, middle, verb, sentences, wrong, right, why
+const T=[
+['Present Indefinite','ता है, ती है, ते हैं','आदत, रोज़ का routine, fact','do/does','','V1',`I pay for my chai by UPI.=मैं चाय का payment UPI से करता हूँ।|She edits reels after college.=वह college के बाद reels edit करती है।|We don't skip leg day.=हम leg day नहीं छोड़ते।|Does your app send alerts?=क्या तुम्हारा app alerts भेजता है?`,'He don’t reply fast.','He doesn’t reply fast.','He/She/It के साथ does.'],
+['Present Continuous','रहा है, रही है, रहे हैं','काम अभी चल रहा है','is/am/are','','V4',`I'm tracking my cab right now.=मैं अभी अपनी cab track कर रहा हूँ।|Riya is joining the group call.=रिया group call join कर रही है।|They aren't answering the door.=वे दरवाज़ा नहीं खोल रहे हैं।|Are you still buffering?=क्या तुम्हारा video अब भी अटक रहा है?`,'I am knowing the password.','I know the password.','know जैसे state verbs में -ing नहीं।'],
+['Present Perfect','चुका है, लिया है, दिया है','काम हो गया, असर अभी है','has/have','','V3',`I've sent you the money.=मैंने तुम्हें पैसे भेज दिए हैं।|The delivery partner has reached the gate.=delivery partner gate पर पहुँच गया है।|We haven't tested the login page.=हमने login page test नहीं किया है।|Have you seen my new edit?=क्या तुमने मेरा नया edit देखा है?`,'I have paid yesterday.','I paid yesterday.','बीता समय बताया तो Past Indefinite.'],
+['Present Perfect Continuous','से … रहा है','पहले शुरू, अब तक जारी','has/have','been','V4',`I've been hitting the gym for six weeks.=मैं छह हफ़्ते से gym जा रहा हूँ।|He has been debugging since lunch.=वह lunch से bug ठीक कर रहा है।|You haven't been sleeping well lately.=तुम आजकल ठीक से सो नहीं रहे हो।|How long have they been waiting at the café?=वे café में कब से इंतज़ार कर रहे हैं?`,'I am coding since morning.','I have been coding since morning.','since/for के साथ have been + V4.'],
+['Past Indefinite','आ, ए, ई / था (घटना)','बीता, पूरा हुआ काम','did','','V2',`My payment failed twice last night.=कल रात मेरा payment दो बार fail हुआ।|Aman posted the reel on Sunday.=अमन ने रविवार को reel डाली।|I didn't get the OTP.=मुझे OTP नहीं मिला।|Did you book the tickets?=क्या तुमने tickets book कीं?`,'Did you received it?','Did you receive it?','did के बाद V1.'],
+['Past Continuous','रहा था, रही थी, रहे थे','उस पल काम चल रहा था','was/were','','V4',`I was recording when the phone rang.=phone बजा तब मैं record कर रहा था।|We were splitting the bill at the counter.=हम counter पर bill बाँट रहे थे।|She wasn't looking at the map.=वह map नहीं देख रही थी।|Were you gaming at midnight?=क्या तुम आधी रात को game खेल रहे थे?`,'They was chatting.','They were chatting.','They के साथ were.'],
+['Past Perfect','… चुका था','दो बीते कामों में पहला','had','','V3',`The rider had left before I came down.=मेरे नीचे आने से पहले rider जा चुका था।|I had saved the file before the laptop died.=laptop बंद होने से पहले मैंने file save कर ली थी।|He hadn't charged his earbuds.=उसने अपने earbuds charge नहीं किए थे।|Had the sale ended by then?=क्या तब तक sale खत्म हो चुकी थी?`,'I had went home.','I had gone home.','had के साथ V3.'],
+['Past Perfect Continuous','से … रहा था','बीते पल तक लगातार काम','had','been','V4',`I had been scrolling for an hour before I slept.=सोने से पहले मैं एक घंटे से scroll कर रहा था।|She had been preparing the pitch since Monday.=वह सोमवार से pitch तैयार कर रही थी।|We hadn't been saving much before this job.=इस job से पहले हम ज़्यादा बचत नहीं कर रहे थे।|Why had the server been crashing?=server क्यों बार-बार crash हो रहा था?`,'I was waiting since two hours.','I had been waiting for two hours.','अवधि के साथ for.'],
+['Future Indefinite','गा, गी, गे','तुरंत फ़ैसला, वादा, अंदाज़ा','will','','V1',`I'll scan the QR and pay.=मैं QR scan करके pay कर दूँगा।|The parcel will arrive by evening.=parcel शाम तक आ जाएगा।|I won't ghost you.=मैं तुम्हें ignore करके गायब नहीं होऊँगा।|Will you share your screen?=क्या तुम अपनी screen share करोगे?`,'I will to call you.','I will call you.','will के बाद सीधा V1.'],
+['Future Continuous','रहा होगा / रहूँगा','आगे किसी समय काम चल रहा होगा','will','be','V4',`This time tomorrow, I'll be flying to Goa.=कल इस समय मैं Goa की flight में होऊँगा।|Neha will be hosting the live session at nine.=नेहा नौ बजे live session चला रही होगी।|I won't be using my phone during the exam.=exam के दौरान मैं phone नहीं चला रहा होऊँगा।|Will you be working from the café?=क्या तुम café से काम कर रहे होगे?`,'I will be go there.','I will be going there.','will be + V4.'],
+['Future Perfect','चुका होगा','deadline तक काम पूरा','will','have','V3',`I'll have finished the project by Friday.=शुक्रवार तक मैं project पूरा कर चुका होऊँगा।|The video will have crossed a lakh views by night.=रात तक video एक लाख views पार कर चुका होगा।|They won't have packed our order yet.=उन्होंने अभी तक हमारा order pack नहीं किया होगा।|Will you have reached by six?=क्या तुम छह बजे तक पहुँच चुके होगे?`,'By June I will finished it.','By June I will have finished it.','will have + V3.'],
+['Future Perfect Continuous','से … रहा होगा','आगे के पल तक कितनी देर से','will','have been','V4',`By March, I'll have been building this app for a year.=March तक मुझे यह app बनाते एक साल हो चुका होगा।|At ten, we'll have been chatting for three hours.=दस बजे हमें बात करते तीन घंटे हो चुके होंगे।|He won't have been driving long by then.=तब तक उसे drive करते ज़्यादा देर नहीं हुई होगी।|How long will she have been streaming by midnight?=आधी रात तक वह कितनी देर से stream कर रही होगी?`,'I will have been work for a year.','I will have been working for a year.','been के बाद V4.']];
+const P1=`Subjects: I, You, We, They, He, She, It=कर्ता: मैं, तुम, हम, वे, वह (पुरुष), वह (स्त्री), यह|do / does: everyday actions=do / does: रोज़ के काम (He, She, It के साथ does)|is, am, are: happening now=is, am, are: अभी (I के साथ am)|has / have: work done=has / have: काम हो चुका (He, She, It के साथ has)|did: past action=did: बीता काम|was / were: past state=was / were: पहले की स्थिति|had: earlier past=had: बीते से भी पहले|will: future=will: आने वाला समय|V1: eat=V1: मूल रूप|V2: ate=V2: बीता रूप|V3: eaten=V3: has, have, had के साथ|V4: eating=V4: -ing रूप|V5: eats=V5: s / es रूप (He, She, It)|Since Monday, since 5 PM=since: शुरू होने का समय|For two days, for an hour=for: कुल अवधि`;
+const P14=`I lost my card. / I've lost my card.=पहला: बीती घटना। दूसरा: असर अभी है।|The show had started before we logged in.=पहले show शुरू हुआ, बाद में हमने login किया।|Zero: If you heat ice, it melts.=पक्का सच: बर्फ़ गर्म करो तो पिघलती है।|First: If I get paid, I'll treat you.=संभव: पैसे मिले तो treat दूँगा।|Second: If I had a studio, I'd shoot daily.=कल्पना: studio होता तो रोज़ shoot करता।|Third: If I had left early, I'd have caught the train.=पछतावा: जल्दी निकलता तो train पकड़ लेता।|I'm gonna log off.=मैं log off करने वाला हूँ (going to).|I wanna try that filter.=मुझे वह filter आज़माना है (want to).|I didn't mute it, and I won't.=did not, will not|I've got it. She'd already left.=I have; she had|She'd love this playlist.=she would`;
+const sp=t=>`<button class="ts" data-s="${t.replace(/"/g,'&quot;')}" aria-label="Speak">🔊</button>`;
+const rows=x=>x.split('|').map(r=>`<div class="tl">${r.split('=').map(t=>`<div>${t} ${sp(t)}</div>`).join('')}</div>`).join('');
+const chips=(n,a)=>`<div class="tf"><b>${n}:</b> ${a.filter(x=>x[0]).map(x=>`<i class="c${x[1]}">${x[0]}</i>`).join('+')}</div>`;
+const tense=(t,i)=>{const[n,h,w,a,m,v,ex,bad,good,why]=t,S=['Subject',1],H=[a,2],M=[m,2],V=[v,3];
+return `<h2>${i+1}. ${n}</h2><p><b>पहचान:</b> ${h}<br><b>कब बोलें:</b> ${w}</p>`+chips('Affirmative',i==0?[S,['V1 / V5',3]]:i==4?[S,['V2',3]]:[S,H,M,V])+chips('Negative',[S,H,['not',4],M,V])+chips('Yes/No',[H,S,M,V])+chips('WH',[['WH word',4],H,S,M,V])+rows(ex)+`<div class="tx">❌ ${bad}<br>✅ <b>${good}</b> ${sp(good)}<br>${why}</div><button class="btn tbgo">🎓 Guru के साथ यही टेंस बोलें</button>`};
+const html=p=>p==0?'<h2>शुरुआत: Zero Level</h2>'+rows(P1):p==13?'<h2>Fluency Shortcuts & Conditionals</h2>'+rows(P14):tense(T[p-1],p-1);
+let p=Math.min(13,get('tbPage')),last=Math.min(11,get('tbTense')),busy=false;
+const box=q('#tbp'),still='perspective(1400px) translateX(0) rotateY(0deg)',turned=d=>`perspective(1400px) translateX(${-d*40}%) rotateY(${-d*55}deg)`;
+function render(){box.innerHTML=html(p);if(p>0&&p<13){last=p-1;put('tbTense',last)}put('tbPage',p);q('#tbx').value=p;q('#tbn').textContent=`Page ${p+1} / 14`}
+function go(n){n=Math.max(0,Math.min(13,n));if(n===p||busy){box.style.transform='';return}
+const d=n>p?1:-1;busy=true;speechSynthesis&&speechSynthesis.cancel();
+const swap=()=>{p=n;render();box.style.transform='';box.scrollIntoView({block:'nearest'});if(box.animate)box.animate([{transform:turned(-d),opacity:.2},{transform:still,opacity:1}],{duration:260,easing:'ease-out'});busy=false};
+if(!box.animate)return swap();
+const a=box.animate([{transform:box.style.transform||still},{transform:turned(d),opacity:.2}],{duration:220,easing:'ease-in'});a.onfinish=swap}
+let x0=null,y0,dx=0;const st=q('#tbs');
+st.onpointerdown=e=>{if(!e.target.closest('button')){x0=e.clientX;y0=e.clientY;dx=0}};
+st.onpointermove=e=>{if(x0===null)return;const m=e.clientX-x0;if(Math.abs(m)>12&&Math.abs(m)>Math.abs(e.clientY-y0)){dx=m;st.setPointerCapture(e.pointerId);box.style.transform=`translateX(${m/3}px) rotateY(${Math.max(-25,Math.min(25,m/10))}deg)`}};
+st.onpointerup=()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>60)go(p+(dx<0?1:-1));else box.style.transform=''};
+st.onpointercancel=()=>{x0=null;box.style.transform=''};
+const guru=i=>{show('guru');q('#gt').value=String(i);q('#gn').click()};
+const old=show;show=v=>{old(v);q('#v-book').hidden=v!=='book'};
+q('#tbo').onclick=()=>{render();show('book');scrollTo(0,0)};q('#tbg').onclick=()=>guru(last);q('#tbb').onclick=()=>show('lib');
+q('#tbl').onclick=()=>go(p-1);q('#tbr').onclick=()=>go(p+1);q('#tbx').oninput=e=>{busy=false;go(+e.target.value)};
+box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('tbgo'))return guru(p-1);const t=b.dataset.s;speak(t,/[\u0900-\u097F]/.test(t)?'hi-IN':cfg.accent)};
+});
+</script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function msg(t,err){const m=$('#msg');m.textContent=t;m.className=err?'err':'';m.hidden=!t}
+window.onerror=(m)=>msg('Error: '+m,1);window.onunhandledrejection=e=>msg('Error: '+(e.reason&&e.reason.message||e.reason),1);
+const cfg=Object.assign({rate:1,accent:'en-IN',theme:'paper',fs:20},(()=>{try{return JSON.parse(localStorage.getItem('bk')||'{}')}catch(e){return{}}})());
+function saveCfg(){try{localStorage.setItem('bk',JSON.stringify(cfg))}catch(e){}document.body.classList.toggle('night',cfg.theme==='night');document.documentElement.style.setProperty('--fs',cfg.fs+'px');$('#sp').textContent=cfg.rate+'x'}
+const idb=new Promise(res=>{try{const r=indexedDB.open('bolti2',1);r.onupgradeneeded=()=>['books','words','cache'].forEach(n=>r.result.createObjectStore(n,{keyPath:n==='books'?'id':'k'}));r.onsuccess=()=>res(r.result);r.onerror=r.onblocked=()=>res(null)}catch(e){res(null)}});
+const lsR=s=>{try{return JSON.parse(localStorage.getItem('bk_'+s)||'{}')}catch(e){return{}}},lsW=(s,m)=>{try{localStorage.setItem('bk_'+s,JSON.stringify(m))}catch(e){msg('Storage is full or blocked. Book may not persist.',1)}},kf=s=>s==='books'?'id':'k';
+async function tx(s,mode,fn){const d=await idb;if(!d)throw 0;return new Promise((res,rej)=>{const t=d.transaction(s,mode),q=fn(t.objectStore(s));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})}
+const DB={async all(s){try{return await tx(s,'readonly',o=>o.getAll())}catch(e){return Object.values(lsR(s))}},
+async put(s,v){try{await tx(s,'readwrite',o=>o.put(v))}catch(e){const m=lsR(s);m[v[kf(s)]]=v;lsW(s,m)}},
+async get(s,k){try{return await tx(s,'readonly',o=>o.get(k))}catch(e){return lsR(s)[k]}},
+async del(s,k){try{await tx(s,'readwrite',o=>o.delete(k))}catch(e){const m=lsR(s);delete m[k];lsW(s,m)}}};
+function show(v){['lib','read','tutor','set'].forEach(x=>$('#v-'+x).hidden=x!==v);speechSynthesis.cancel();if(v==='lib')lib();if(v==='tutor')tutorInit()}
+let unlocked=false;function unlock(){if(unlocked||!window.speechSynthesis)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);speechSynthesis.getVoices()}catch(e){}}
+['pointerdown','keydown'].forEach(e=>addEventListener(e,unlock,{once:true,capture:true}));
+/* PDF */
+const PDFV='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/',lsc=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>j(new Error('script blocked'));document.head.appendChild(s)});
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timed out')),ms))]);
+let workerJob;
+const setupWorker=()=>workerJob||(workerJob=(async()=>{const u=PDFV+'pdf.worker.min.js';try{const r=await withTimeout(fetch(u),15000);if(!r.ok)throw 0;new Function(await r.text())()}catch(e){}if(!window.pdfjsWorker)await lsc(u);if(!window.pdfjsWorker){workerJob=null;throw new Error('PDF engine could not load. Check your connection or paste the text.')}})());
+async function quiet(fn){const w=console.warn,l=console.log,f=o=>(...a)=>{if(!/fake worker/i.test(a.join(' ')))o.apply(console,a)};console.warn=f(w);console.log=f(l);try{return await fn()}finally{console.warn=w;console.log=l}}
+async function openPdf(buf){if(!window.pdfjsLib)throw new Error('pdf.js could not load. Use Paste Text.');await setupWorker();return withTimeout(pdfjsLib.getDocument({data:buf,verbosity:0}).promise,60000)}
+/* rebuild visual lines; wide gaps become column tabs */
+async function extract(f,cb){return quiet(async()=>{const pdf=await openPdf(await f.arrayBuffer()),out=[];
+for(let i=1;i<=pdf.numPages;i++){const c=await(await pdf.getPage(i)).getTextContent(),rows=[];
+for(const it of c.items){if(!it.str.trim())continue;const y=it.transform[5];let r=rows.find(r=>Math.abs(r.y-y)<4);if(!r)rows.push(r={y,a:[]});r.a.push(it)}
+rows.sort((a,b)=>b.y-a.y);for(const r of rows){let s='',end=null;for(const it of r.a.sort((a,b)=>a.transform[4]-b.transform[4])){const x=it.transform[4],sz=it.height||10;if(end!==null)s+=x-end>sz*.9?'\t':x-end>sz*.15?' ':'';s+=it.str;end=x+it.width}out.push(s)}cb(i,pdf.numPages)}
+return out.join('\n')})}
+/* parser: keeps only word, sentence and tense entries */
+const DV=/[\u0900-\u097F]/,HEAD=/उच्चारण|क्र\.?\s*सं|\(\s*शब्द\s*\)|\(\s*मतलब\s*\)|^\s*#|^\s*(chapter|unit|lesson|part|section|page)\b|\d[\d,]*\s*(\S+\s+)?शब्द/i,
+TENSE=/\b(present|past|future)\b.*\b(indefinite|simple|continuous|perfect|tense)\b|\b(simple|perfect|continuous)\b.*\b(present|past|future)\b/i,FORM=/\+/;
+const clean=s=>s.normalize('NFC').replace(/[\uE000-\uF8FF\uFFFD\u00AD\u200B]/g,'').replace(/([\u0900-\u097F])[A-Za-z0-9]{1,2}(?=[\u093C-\u094D\u0900-\u0903])/g,'$1').replace(/([\u093C-\u094D])[A-Za-z0-9]{1,2}(?=[\u0900-\u097F])/g,'$1');
+const trim=s=>s.replace(/\/[^\/]*[ˈˌəɪʊæʌɔɑθðʃŋː][^\/]*\/|\[[^\]]*\]/g,'').replace(/^[\s\-–—:=|,]+|[\s\-–—:=|,(]+$/g,'').trim();
+function parse(text){const items=[],seen=new Set();let pend='',pron='',tense='',open=null;
+const add=(en,hi,p,t)=>{en=trim(en);const m=en.match(/\s*\(([^)]*[\u0900-\u097F][^)]*)\)$/);if(m){p=p||m[1];en=en.slice(0,m.index)}hi=trim(hi||'').replace(/^\((.*)\)$/,'$1');p=trim(p||'');
+const f=FORM.test(en);if(!/[A-Za-z]/.test(en)||!(DV.test(hi)||f&&tense))return;const n=en.split(/\s+/).length,end=/[.?!]$/.test(en);
+if(!t){if(f||TENSE.test(en)&&!end)t='t';else{if(!end&&(n>5||/&/.test(en)))return;t=end||n>4?'s':'w'}}
+if(t==='w')tense='';else if(tense)t='t';const k=(en+'|'+hi).toLowerCase();if(seen.has(k))return;seen.add(k);const x={t,en,hi,p,tag:t==='t'?tense||en:''};items.push(x);return x};
+for(let line of clean(text).split('\n')){line=line.replace(/^\s*\d+\s*[.)\-|:]?\s+/,'').replace(/\||=|→| [-–—:] | {2,}/g,'\t').trim();if(!line)continue;
+if(HEAD.test(line)){tense='';pend='';continue}
+const dv=(line.match(/[\u0900-\u097F]/g)||[]).length,la=(line.match(/[A-Za-z]/g)||[]).length;
+if(open&&dv&&!la){open.hi=line;open=null;continue}open=null;
+if(!pend&&DV.test(line[0])&&dv>la*3&&(line.length>40||/।$/.test(line))){items.push({t:'h',en:'',hi:line});continue}
+if(TENSE.test(line)&&!FORM.test(line)){tense=trim(line.split(/\t|\(|[\u0900-\u097F]/)[0]);add(tense,(line.match(/[\u0900-\u097F][^\t()]*/)||[''])[0],'','t');pend='';continue}
+let en='',hi='',p='';const flush=()=>{if(en&&hi){add(en,hi,p);pend=''}else if(en){if(FORM.test(en)&&tense){open=add(en,'','');pend=''}else{pend=/[.?!]$/.test(en)||/^[A-Za-z'’-]+$/.test(en)?en:'';pron=p}}else if(hi&&pend){add(pend,hi,p||pron);pend=''}en=hi=p=''};
+for(const cell of line.split('\t')){const i=cell.search(DV),a=trim(i<0?cell:cell.slice(0,i)),b=i<0?'':cell.slice(i);
+if(/[A-Za-z]/.test(a)){if(hi||en&&FORM.test(a)&&!FORM.test(en))flush();en=en?en+' '+a:a;if(b)hi=b}else if(DV.test(cell)){if(hi)p=hi;hi=cell}}
+flush()}
+return items}
+/* books: 25 entries per page */
+const PER=25;
+function rebuild(b){b.pages=[];b.chapters=[];const tags=[...new Set(b.items.map(x=>x.tag))];
+[['h','Overview',1e9],['w','Word meanings',PER],['s','Sentences',PER],['t','Tenses',PER]].forEach(([t,name,n])=>{const a=b.items.filter(x=>x.t===t);if(t==='t')a.sort((x,y)=>tags.indexOf(x.tag)-tags.indexOf(y.tag));
+for(let i=0;i<a.length;i+=n){const p=a.slice(i,i+n),k=b.pages.push(p)-1;b.chapters.push({title:t==='h'?name:`${name} ${i+1}–${i+p.length}`,name,first:i,start:k,end:k})}});
+b.page=Math.min(b.page||0,Math.max(0,b.pages.length-1));return b}
+async function books(){const bs=await DB.all('books');for(const b of bs)if(!b.items){b.items=parse((b.pages||[]).join('\n'));b.page=0;rebuild(b)}else rebuild(b);return bs}
+async function addText(text,label){const found=parse(text);if(!found.length)return $('#pbox').hidden=false,msg(`${label}: no English–Hindi entries found. Scanned or garbled PDFs can't be read. Paste the text below.`,1),0;
+const bs=await books(),mode=document.querySelector('input[name=ut]:checked').value;
+const b=(mode==='exist'&&bs.find(x=>x.id===$('#ub').value))||{id:'b'+Date.now()+Math.random().toString(36).slice(2,5),title:$('#un').value.trim()||label,subject:$('#us').value.trim()||'General',items:[],page:0};
+const have=new Set(b.items.map(i=>(i.en+'|'+i.hi).toLowerCase()));b.items.push(...found.filter(i=>!have.has((i.en+'|'+i.hi).toLowerCase())));await DB.put('books',rebuild(b));msg(`✅ “${b.title}”: ${b.items.length} entries on ${b.pages.length} page(s).`);return 1}
+$('#up').onchange=async e=>{const files=[...e.target.files];e.target.value='';for(const f of files){try{msg(`Loading ${f.name}…`);await addText(await extract(f,(i,t)=>msg(`Reading ${f.name}: ${i}/${t}`)),f.name.replace(/\.pdf$/i,''))}catch(err){msg(`Could not read ${f.name}: ${err.message}`,1)}await lib()}};
+$('#pt').onclick=()=>$('#pbox').hidden=!$('#pbox').hidden;
+$('#padd').onclick=async()=>{if(await addText($('#ptxt').value,'Pasted text')){$('#ptxt').value='';lib()}};
+const SAMPLE=`यह छोटी किताब रोज़ बोले जाने वाले शब्द, वाक्य और काल सिखाती है।
+Agree | एग्री | सहमत होना
+brave = बहादुर
+curious = जिज्ञासु
+journey = यात्रा
+forest = जंगल
+discover = खोज निकालना
+patient = धैर्यवान
+careful = सावधान
+gentle = कोमल
+courage = हिम्मत
+shelter = आश्रय
+mountain = पहाड़
+river = नदी
+adventure = रोमांच
+trust = भरोसा
+decide = तय करना
+explore = खोजबीन करना
+treasure = खज़ाना
+friend = दोस्त
+quiet = शांत
+I agree with you. = मैं आपसे सहमत हूँ।
+Please be careful. = कृपया सावधान रहो।
+Where are you going? = तुम कहाँ जा रहे हो?
+Simple Present Tense = सामान्य वर्तमान काल
+S + V1 (s/es) + Object = कर्ता + क्रिया + कर्म
+He reads a book. = वह किताब पढ़ता है।
+Present Continuous Tense = अपूर्ण वर्तमान काल
+S + is/am/are + V-ing = कर्ता + रहा/रही/रहे है
+She is singing. = वह गा रही है।`;
+$('#psam').onclick=async()=>{const b=rebuild({id:'b'+Date.now(),title:'Sample: Everyday English',subject:'English',items:parse(SAMPLE),page:0});await DB.put('books',b);msg('✅ Sample book added.');lib()};
+async function lib(){const bs=await books();$('#ub').innerHTML=bs.map(b=>`<option value="${b.id}">${esc(b.title)}</option>`).join('')||'<option>(no books yet)</option>';
+$('#shelf').innerHTML=bs.length?bs.map(b=>`<div class="card book"><div class="cover">📖</div><div style="flex:1;min-width:0"><b>${esc(b.title)}</b><div class="mu">${esc(b.subject||'')} · ${b.items.filter(x=>x.t!=='h').length} entries · ${b.pages.length} pages</div><div class="bar"><i style="width:${b.pages.length?Math.round((b.page+1)/b.pages.length*100):0}%"></i></div><div class="row" style="margin-top:8px"><button class="btn" onclick="openBook('${b.id}')">Open Book</button><button class="btn alt" style="flex:0" onclick="rmBook('${b.id}')">🗑️</button></div></div></div>`).join(''):'<p class="mu">No books yet. Upload a PDF or add the Sample Book.</p>'}
+window.rmBook=async id=>{if(confirm('Delete this book?')){await DB.del('books',id);lib()}};
+/* speech */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let talking=false;
+function speak(t,lang,rate){return new Promise(r=>{if(!window.speechSynthesis)return r();try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices();u.lang=lang;u.rate=rate||cfg.rate;const v=vs.find(v=>v.lang.replace('_','-')===lang)||vs.find(v=>v.lang.slice(0,2)===lang.slice(0,2));if(v)u.voice=v;let d=0;const f=()=>{if(!d){d=1;r()}};u.onend=u.onerror=f;setTimeout(f,t.length*120/(rate||cfg.rate)+2500);speechSynthesis.speak(u)}catch(e){r()}})}
+const listen=lang=>new Promise(res=>{if(!SR)return res(null);let d=0;const fin=v=>{if(!d){d=1;res(v)}};try{const r=new SR();r.lang=lang;r.maxAlternatives=3;r.onresult=e=>fin([...e.results[0]].map(a=>a.transcript));r.onerror=()=>fin(null);r.onend=()=>fin([]);setTimeout(()=>{try{r.stop()}catch(e){}fin([])},9000);r.start()}catch(e){fin(null)}});
+/* reader */
+let cur,run_id=0;
+function stopRead(){run_id++;speechSynthesis.cancel();document.querySelectorAll('.sg.on').forEach(x=>x.classList.remove('on'))}
+function sayOne(text,lang,row){return new Promise(res=>{if(!window.speechSynthesis)return res(msg('Speech is not supported in this browser.',1));
+const go=plain=>{const u=new SpeechSynthesisUtterance(text),v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')===lang)||speechSynthesis.getVoices().find(v=>v.lang.startsWith(lang.slice(0,2)));if(!plain){u.lang=lang;if(v)u.voice=v}u.rate=cfg.rate;u.onend=()=>{row.classList.remove('on');res()};u.onerror=e=>{if(!plain&&!/interrupted|cancel/.test(e.error))go(true);else res()};window._u=u;speechSynthesis.speak(u)};
+row.classList.add('on');go()})}
+window.openBook=async id=>{cur=(await books()).find(b=>b.id===id);if(!cur.pages.length)return msg('No clean entries in this old book. Delete it and upload the PDF again.',1);$('#rc').innerHTML=cur.chapters.map(c=>`<option value="${c.start}">${c.title}</option>`).join('');document.querySelectorAll('.sl').forEach(s=>s.max=cur.pages.length-1);show('read');page(cur.page)};
+const seg=(s,l,c='')=>`<span class="${c}"><span class="sg" lang="${l}">${esc(s)}</span><button class="say" data-l="${l}" aria-label="Speak">🔊</button></span>`;
+const HV=/\b(is|am|are|was|were|has|have|had|will|shall|be|been|do|does|did)\b/i;
+function page(i,dir){i=Math.max(0,Math.min(cur.pages.length-1,i));cur.page=i;DB.put('books',cur);stopRead();const ch=cur.chapters[i];let last;
+const row=(x,n)=>`<div class="e"><small>${n}</small><div class="c">${seg(x.en,'en')}${x.p?seg(x.p,'hi','pr'):''}</div><div class="c">${x.hi?seg(x.hi,'hi'):''}</div></div>`;
+const el=$('#pgtxt');el.innerHTML=cur.pages[i].map((x,k)=>{if(x.t==='h')return`<p>${seg(x.hi,'hi')}</p>`;if(x.t!=='t')return row(x,ch.first+k+1);let o='';const name=x.en===x.tag;
+if(x.tag!==last){last=x.tag;o=`<h3>${seg(x.tag,'en')}${name&&x.hi?' '+seg(x.hi,'hi'):''}</h3>`}if(name)return o;
+if(FORM.test(x.en))return o+`<div class="fx"><span class="sg">${x.en.split('+').map(s=>`<span class="${HV.test(s)?'hv':'ch'}">${esc(s.trim())}</span>`).join(' + ')}</span><button class="say" data-l="en" aria-label="Speak formula">🔊</button>${x.hi?'<br>'+seg(x.hi,'hi'):''}</div>`;
+const v=x.en.match(HV);return o+(v?`<span class="hv">${esc(v[0])}</span>`:'')+row(x,'•')}).join('');
+el.classList.remove('anim');if(dir){el.style.setProperty('--d',dir*25+'deg');void el.offsetWidth;el.classList.add('anim')}
+document.querySelectorAll('.sl').forEach(s=>s.value=i);$('#rc').selectedIndex=i;$('#chh').innerHTML=`${seg(cur.title,'en')}<span>${ch.name} <span class="bdg">Page ${i+1} of ${cur.pages.length}</span></span>`;$('#pfoot').textContent=i+1}
+document.querySelectorAll('.pv').forEach(b=>b.onclick=()=>page(cur.page-1,-1));document.querySelectorAll('.nx').forEach(b=>b.onclick=()=>page(cur.page+1,1));document.querySelectorAll('.sl').forEach(s=>s.oninput=e=>page(+e.target.value));$('#rc').onchange=e=>page(+e.target.value);
+addEventListener('keydown',e=>{if($('#v-read').hidden||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')page(cur.page+1,1);if(e.key==='ArrowLeft')page(cur.page-1,-1)});
+let sx=0,sy=0;$('#pgbox').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('#pgbox').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)page(cur.page+(dx<0?1:-1),dx<0?1:-1)});
+const play=b=>{const s=b.previousElementSibling;return sayOne(s.textContent.replace(/\+/g,' plus '),b.dataset.l==='hi'?'hi-IN':cfg.accent,s)};
+$('#pgbox').onclick=e=>{const b=e.target.closest('.say');if(b){stopRead();play(b)}};
+$('#rd').onclick=async()=>{if($('.sg.on'))return stopRead();stopRead();const id=run_id;for(const b of $('#pgtxt').querySelectorAll('.say')){if(id!==run_id)return;b.scrollIntoView({block:'nearest'});await play(b)}};
+$('#sp').onclick=()=>{cfg.rate=cfg.rate===1?.7:1;saveCfg()};$('#fz').onclick=()=>{cfg.fs=cfg.fs>=26?16:cfg.fs+2;saveCfg()};
+$('#acc').onchange=e=>{cfg.accent=e.target.value;saveCfg()};$('#rate').onchange=e=>{cfg.rate=+e.target.value;saveCfg()};$('#th').onchange=e=>{cfg.theme=e.target.value;saveCfg()};$('#fs').oninput=e=>{cfg.fs=+e.target.value;saveCfg()};
+/* 3D-style cartoon tutor on canvas */
+const cv=$('#cv'),g=cv.getContext('2d');let nod=0,tilt=0,blink=0,mood='';
+function frame(t){t/=1000;const s=cv.width/240;g.setTransform(s,0,0,s,0,0);g.clearRect(0,0,240,240);if($('#sess').hidden){requestAnimationFrame(frame);return}
+nod=Math.max(0,nod-.02);tilt=Math.max(0,tilt-.012);const by=Math.sin(t*2)*3+Math.sin(nod*Math.PI*4)*nod*14,ang=-tilt*.18;
+g.save();g.translate(120,128+by);g.rotate(ang);
+const sh=g.createRadialGradient(0,95,5,0,95,80);sh.addColorStop(0,'#fbbf24');sh.addColorStop(1,'#b45309');g.fillStyle=sh;g.beginPath();g.ellipse(0,98,52,26,0,0,7);g.fill();
+g.strokeStyle='#475569';g.lineWidth=3;g.beginPath();g.moveTo(0,-62);g.lineTo(0,-82);g.stroke();const ball=g.createRadialGradient(-2,-88,1,0,-86,9);ball.addColorStop(0,'#fef08a');ball.addColorStop(1,'#f97316');g.fillStyle=ball;g.beginPath();g.arc(0,-86,8+Math.sin(t*4),0,7);g.fill();
+[-1,1].forEach(k=>{g.fillStyle='#2563eb';g.beginPath();g.arc(k*64,5,12,0,7);g.fill()});
+const hd=g.createRadialGradient(-26,-30,8,0,0,72);hd.addColorStop(0,'#bfdbfe');hd.addColorStop(.45,'#60a5fa');hd.addColorStop(1,'#1d4ed8');g.fillStyle=hd;g.beginPath();g.arc(0,0,64,0,7);g.fill();
+if(!blink&&Math.random()<.008)blink=7;const bl=blink>0?(blink--,.1):1;
+[-1,1].forEach(k=>{g.save();g.translate(k*24,-8);g.scale(1,bl);const e=g.createRadialGradient(-3,-4,1,0,0,15);e.addColorStop(0,'#fff');e.addColorStop(1,'#cbd5e1');g.fillStyle=e;g.beginPath();g.ellipse(0,0,13,15,0,0,7);g.fill();g.fillStyle='#0f172a';g.beginPath();g.arc(k*2,2,7,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(k*2-2,-1,2.2,0,7);g.fill();g.restore();
+g.strokeStyle='#1e3a8a';g.lineWidth=3;g.beginPath();g.moveTo(k*24-12,-30+(mood==='hint'?k*3:0));g.lineTo(k*24+12,-30-(mood==='hint'?k*3:0));g.stroke();g.fillStyle='#fda4af99';g.beginPath();g.ellipse(k*42,22,8,5,0,0,7);g.fill()});
+const mo=talking?4+Math.abs(Math.sin(t*16))*13:2;g.fillStyle='#7f1d1d';g.beginPath();g.ellipse(0,34,17,mo,0,0,7);g.fill();if(talking&&mo>8){g.fillStyle='#fecaca';g.beginPath();g.ellipse(0,38,9,3,0,0,7);g.fill()}
+if(!talking){g.strokeStyle='#7f1d1d';g.lineWidth=3;g.beginPath();g.arc(0,26,16,.2,Math.PI-.2);g.stroke()}
+g.restore();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+let mode='mix',queue=[],mastered=[],weak=new Map(),stopped=false,pend=null,curLang='en-IN',total=0,nq=0;
+async function tutorInit(){const all=await books(),subs=[...new Set(all.map(b=>b.subject||'General'))];$('#ts').innerHTML='<option value="">All subjects</option>'+subs.map(s=>`<option>${esc(s)}</option>`).join('');
+const f=()=>{const b=all.find(x=>x.id===$('#tb').value);$('#tsub').textContent=b?`Subject: ${b.subject||'General'} · ${b.pages.length} pages`:'';$('#tc').innerHTML=b?'<option value="-1">Whole book</option>'+b.chapters.map((c,i)=>`<option value="${i}">${c.title}</option>`).join(''):'';if(b){$('#pa').value=1;$('#pb').value=Math.min(4,b.pages.length)}};
+const list=()=>{const s=$('#ts').value;$('#tb').innerHTML=all.filter(b=>!s||(b.subject||'General')===s).map(b=>`<option value="${b.id}">${esc(b.title)}</option>`).join('')||'<option value="">Upload or add a book first</option>';f()};list();$('#ts').onchange=list;$('#tb').onchange=f;
+const due=(await DB.all('words')).filter(w=>w.due<=Date.now());$('#trev').hidden=!due.length;$('#trev').textContent=`🔁 Revise ${due.length} due word(s)`;$('#trev').onclick=()=>{unlock();run(due.map(d=>({w:d.w,hi:d.hi,ex:d.ex,sit:d.sit})))}}
+document.querySelectorAll('input[name=sc]').forEach(r=>r.onchange=()=>{const p=document.querySelector('input[name=sc]:checked').value==='pg';$('#prg').hidden=!p;$('#tc').hidden=p});
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>$('#tn').value=b.dataset.n);
+function vocab(b,pa,pb,n){const all=b.pages.slice(pa,pb+1).flat().filter(x=>x.t!=='h'&&x.hi&&!FORM.test(x.en));
+return all.slice(0,n).map(x=>{const re=x.t==='w'&&new RegExp('\\b'+x.en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i'),s=re&&b.items.find(y=>y.t==='s'&&re.test(y.en));return{w:x.en,hi:x.hi,ex:s?s.en:'',sit:s?s.en.replace(re,'_____'):''}})}
+$('#tstart').onclick=async()=>{unlock();speechSynthesis.cancel();
+const b=(await books()).find(x=>x.id===$('#tb').value);if(!b||!b.pages.length)return msg('Add a book with entries first (Library tab).',1);mode=$('#tm').value;let pa,pb;
+if(document.querySelector('input[name=sc]:checked').value==='pg'){pa=Math.max(1,+$('#pa').value||1)-1;pb=Math.min(b.pages.length,+$('#pb').value||pa+1)-1;if(pb<pa)return msg('Page range is not valid.',1)}else{const c=+$('#tc').value;pa=c<0?0:c;pb=c<0?b.pages.length-1:c}
+const items=vocab(b,pa,pb,Math.max(1,Math.min(60,+$('#tn').value||10)));if(!items.length)return msg('No quiz items on these pages. Pick more pages.',1);msg('');run(items)};
+const chat=(who,t)=>{const d=document.createElement('div');d.className='b '+who;d.textContent=t;$('#chat').append(d);$('#chat').scrollTop=1e9};
+const nodNow=()=>{nod=1;mood='ok'},hintNow=()=>{tilt=1;mood='hint';setTimeout(()=>mood='',2500)};
+async function say(t,l,r){chat('bot',t);talking=true;await speak(t,l,r);talking=false}
+const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+const norm=s=>s.toLowerCase().replace(/[।॥]/g,' ').replace(/[^a-z\u0900-\u097f\s]/g,' ').replace(/\s+/g,' ').trim();
+function grade(heard,target,hi){const ts=hi?target.split(/[,;\/()]/).map(norm).filter(Boolean):[norm(target)];return heard.some(h=>{h=norm(h);if(!h)return false;const cs=hi?[h,...h.split(' ')]:[h,...h.split(' ')];return ts.some(t=>cs.some(c=>c===t||(hi&&c.length>=2&&(c.includes(t)||(c.length>=t.length*.6&&t.includes(c))))||lev(c,t)<=Math.floor(t.length/(hi?2.5:3.5))))})}
+function getAnswer(l){return new Promise(res=>{pend=res;curLang=l;$('#tin').value='';mic()})}
+async function mic(){$('#st').textContent='🎤 Listening… (or type below)';const r=await listen(curLang);if(!pend)return;if(r&&r.some(x=>x.trim())){const p=pend;pend=null;chat('me',r[0]);p(r)}else $('#st').textContent=r===null?'Mic unavailable here. Type your answer below.':"Didn't catch that. Tap 🎤 or type.";}
+const submit=v=>{if(pend&&v){const p=pend;pend=null;chat('me',v);p([v])}};
+$('#tsend').onclick=()=>submit($('#tin').value.trim());$('#tin').onkeydown=e=>{if(e.key==='Enter')submit($('#tin').value.trim())};$('#tmic').onclick=()=>pend&&mic();
+$('#tskip').onclick=()=>{if(pend){const p=pend;pend=null;p([''])}};$('#tstop').onclick=()=>{stopped=true;speechSynthesis.cancel();talking=false;if(pend){const p=pend;pend=null;p([''])}$('#sess').hidden=true;$('#setup').hidden=false};
+const good=async()=>{nodNow();await say(['Great job!','शाबाश! Bilkul sahi!','Perfect, well done!','वाह! Correct answer!'][Math.random()*4|0],cfg.accent)};
+const requeue=q=>queue.splice(Math.min(queue.length,2+(Math.random()*2|0)),0,q);
+const STY=[q=>({s:`किस English word या वाक्य का मतलब '${q.hi}' होता है?`,l:'hi-IN',a:'en',c:q.hi}),
+q=>({s:`'${q.hi}' को English में क्या कहते हैं?`,l:'hi-IN',a:'en',c:q.hi}),
+q=>({s:`'${q.hi}' को English में क्या कहते हैं? एक छोटा वाक्य बनाकर बताओ।`,l:'hi-IN',a:'en',c:q.hi}),
+q=>q.sit?({s:`Imagine this situation: ${q.sit} Which word from your pages fits the blank?`,l:cfg.accent,a:'en',c:'🧩 '+q.sit}):null,
+q=>({s:`What does '${q.w}' mean in Hindi? हिंदी में बताओ।`,l:cfg.accent,a:'hi',c:q.w}),
+q=>({s:`'${q.w}' का हिंदी मतलब क्या होता है?`,l:'hi-IN',a:'hi',c:q.w})];
+function style(q){const ok={mix:[0,1,2,3,4,5],h2e:[0,1,2,3],e2h:[4,5]}[mode];for(let k=0;k<6;k++){const i=ok[(nq+k)%ok.length],r=STY[i](q);if(r){nq++;return r}}nq++;return STY[0](q)}
+async function turn(q){const x=style(q),hi=x.a==='hi',tgt=hi?q.hi:q.w,lang=hi?'hi-IN':cfg.accent;$('#cue').textContent=x.c;
+await say(x.s,x.l);let a=await getAnswer(lang);if(stopped)return;
+if(grade(a,tgt,hi)){await good();if(q.miss===0)mastered.push(q);else{q.need--;if(q.need>0)requeue(q)}return}
+q.miss++;q.need=2;weak.set(q.w,q);hintNow();const clue=q.sit||`think of the Hindi meaning: ${q.hi}`;
+$('#cue').textContent=`${hi?q.w:q.hi} · starts with “${q.w[0]}”`;await say(`Not quite. Hint: the English answer starts with "${q.w[0]}" and has ${q.w.includes(' ')?q.w.split(' ').length+' words':q.w.length+' letters'}. Clue: ${clue}`,cfg.accent);
+a=await getAnswer(lang);if(stopped)return;if(grade(a,tgt,hi)){await good();requeue(q);return}
+$('#cue').textContent=`${q.w} = ${q.hi}`;for(let i=0;i<2;i++){await say(q.w,cfg.accent,.55);await say(q.hi,'hi-IN',.6)}
+await say('Now you say it: '+q.w,cfg.accent);await getAnswer(cfg.accent);requeue(q)}
+async function run(items){stopped=false;nq=0;queue=items.map(i=>({...i,need:1,miss:0}));mastered=[];weak=new Map();total=queue.length;$('#chat').innerHTML='';$('#setup').hidden=true;$('#sum').hidden=true;$('#sess').hidden=false;
+await say('नमस्ते! Let us practise '+total+' items together. Ready?',cfg.accent);
+while(queue.length&&!stopped){$('#prog').textContent=`${mastered.length}/${total} mastered · ${queue.length} in queue`;await turn(queue.shift())}
+if(!stopped)await summary()}
+async function summary(){const D=864e5,iv=[1,3,7],now=Date.now();
+for(const q of weak.values())await DB.put('words',{k:q.w,w:q.w,hi:q.hi,ex:q.ex,sit:q.sit,stage:0,due:now+D});
+for(const q of mastered){const e=await DB.get('words',q.w);if(e){e.stage++;if(e.stage>=iv.length)await DB.del('words',q.w);else{e.due=now+iv[e.stage]*D;await DB.put('words',e)}}}
+$('#sess').hidden=true;$('#sum').hidden=false;const ws=[...weak.values()];
+$('#sum').innerHTML=`<h2>🎉 Session summary</h2><p><b>Mastered (${mastered.length}):</b> ${mastered.map(q=>esc(q.w)).join(', ')||'—'}</p><p><b>Weak words (${ws.length}), saved for revision in 1, 3 and 7 days:</b> ${ws.map(q=>`${esc(q.w)} (${esc(q.hi)})`).join(', ')||'None'}</p><div class="col">${ws.length?'<button class="btn" id="rw">🔁 Retry weak words</button>':''}<button class="btn alt" id="dn">Done</button></div>`;
+if($('#rw'))$('#rw').onclick=()=>{unlock();run(ws.map(q=>({w:q.w,hi:q.hi,ex:q.ex,sit:q.sit})))};$('#dn').onclick=()=>{$('#sum').hidden=true;$('#setup').hidden=false;tutorInit()};nodNow();say(`Session done. You mastered ${mastered.length} items.`,cfg.accent)}
+$('#acc').value=cfg.accent;$('#rate').value=cfg.rate;$('#th').value=cfg.theme;$('#fs').value=cfg.fs;saveCfg();lib();
+if(!window.pdfjsLib)msg('pdf.js could not load, so PDF upload is unavailable. Paste Text and Sample Book still work.',1);
+</script><script>
+(()=>{
+const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+document.head.insertAdjacentHTML('beforeend','<style>.mic.live{background:#b91c1c;color:#fff;animation:pl 1.1s infinite}@keyframes pl{0%{box-shadow:0 0 0 0 #b91c1ccc}100%{box-shadow:0 0 0 12px #b91c1c00}}.gl .m{padding:8px 10px;margin:6px 0;border:1px solid #8885;border-radius:10px}.gl .u{margin-left:12%}.sk{border:1px solid #8887;border-radius:50%;background:none;color:inherit;margin-left:4px}nav button{font-size:11px}</style>');
+const DEV=/[\u0900-\u097F]/,$$=s=>document.querySelector(s);
+/* voices */
+const rank=(v,l)=>(v.lang.replace('_','-')===l?16:0)+(/google/i.test(v.name)?4:0)+(/natural/i.test(v.name)?3:0)+(/microsoft/i.test(v.name)?2:0);
+const SS=window.speechSynthesis,os=SS&&SS.speak.bind(SS);
+if(SS)SS.speak=u=>{const l=u.lang||cfg.accent,v=SS.getVoices().filter(v=>v.lang.slice(0,2)===l.slice(0,2)).sort((a,b)=>rank(b,l)-rank(a,l))[0];if(v)u.voice=v;os(u)};
+let gen=0;
+speak=async(t,l,rate)=>{if(!SS||M.cur)return;SS.cancel();const id=++gen;
+ for(const p of String(t).match(/[\u0900-\u097F][^A-Za-z]*|[^\u0900-\u097F]+/g)||[]){if(id!==gen||M.cur)break;if(!/[A-Za-z0-9\u0900-\u097F]/.test(p))continue;
+  await new Promise(r=>{const u=new SpeechSynthesisUtterance(p);u.lang=DEV.test(p)?'hi-IN':cfg.accent;u.rate=rate||cfg.rate;const tm=setTimeout(r,3000+p.length*150);u.onend=u.onerror=()=>{clearTimeout(tm);r()};talking=true;window._u=u;SS.speak(u)})}talking=false};
+/* BoltiMic */
+let ok=false;
+const ERR={'not-allowed':'माइक की अनुमति नहीं मिली (mic blocked).','service-not-allowed':'Speech service blocked.','no-speech':'कुछ सुनाई नहीं दिया। Tap again.','audio-capture':'No working microphone.','network':'Speech recognition needs internet.'};
+const M=window.BoltiMic={cur:null,
+ abort(){const s=this.cur;if(!s)return;this.done(s,'');try{s.r&&s.r.abort()}catch(e){}},
+ done(s,t){if(this.cur!==s)return false;this.cur=null;clearTimeout(s.t);s.b.classList.remove('live');s.box.textContent=t;return true},
+ fail(s,c){if(!this.done(s,ERR[c]||'Mic error: '+c+'. Type instead.'))return;if(/not-allowed/.test(c)){const d=document.createElement('button');d.className='btn alt';d.textContent='⬇️ Download HTML';d.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([SRC],{type:'text/html'}));a.download='bolti-kitaab.html';a.click()};s.box.append(' Open the downloaded file in Chrome. ',d)}},
+ async start(b,lang,cb){if(this.cur){const same=this.cur.b===b;if(same&&this.cur.r){this.cur.r.stop();return}this.abort();if(same)return}
+  let box=b._box;if(!box){box=b._box=document.createElement('div');box.className='mu';b.closest('.row').after(box)}
+  const s=this.cur={b,box};gen++;run_id++;SS&&SS.cancel();talking=false;const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R)return this.fail(s,'unsupported');b.classList.add('live');box.textContent='…';
+  if(!ok&&navigator.mediaDevices){try{(await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})).getTracks().forEach(t=>t.stop());ok=true}catch(e){return this.fail(s,/NotAllowed|Security/.test(e.name)?'not-allowed':'audio-capture')}}
+  await new Promise(r=>setTimeout(r,180));if(this.cur!==s)return;
+  const r=s.r=new R();r.lang=lang;r.interimResults=true;r.maxAlternatives=5;const arm=()=>{clearTimeout(s.t);s.t=setTimeout(()=>this.fail(s,'no-speech'),9000)};
+  r.onresult=e=>{if(this.cur!==s)return;arm();const x=e.results[e.results.length-1];box.textContent='सुन रहा हूँ: '+x[0].transcript;if(x.isFinal&&this.done(s,'Heard: '+x[0].transcript))cb([...x].map(a=>a.transcript),x[0].confidence)};
+  r.onerror=e=>{if(e.error!=='aborted')this.fail(s,e.error)};r.onend=()=>this.fail(s,'no-speech');
+  try{r.start();box.textContent='सुन रहा हूँ... बोलिए / Listening...';arm()}catch(e){this.fail(s,'service-not-allowed')}}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.classList.contains('mic'))M.abort()},true);
+/* Agent 1: vocab interrogator */
+const heard=(a,c)=>{a.conf=c;const p=pend;if(p){pend=null;chat('me',a[0]);p(a)}};
+const tm=$$('#tmic');tm.classList.add('mic');tm.onclick=()=>pend&&M.start(tm,curLang,heard);
+mic=()=>{M.abort();M.start(tm,curLang,heard)};
+const syl=w=>(w.match(/[^aeiouy\s]*[aeiouy]+(?:[^aeiouy\s]+\b)?/gi)||[w]).join(' - ');
+const clear=a=>!a.conf||a.conf>=.78;
+const oTurn=turn;
+turn=async q=>{if(mode==='e2h')return oTurn(q);let k=q.k=((q.k??nq)+1)%4;nq++;if(k===3&&q.w.split(' ').length>3)k=0;
+ const o=queue[0]||q,ask=[`'${q.hi}' को English में क्या बोलते हैं?`,q.sit?`Fill the blank: ${q.sit}`:`दोस्त से '${q.hi}' कहना है। English में क्या बोलोगे?`,o!==q?`Trap: '${o.hi}' नहीं, '${q.hi}' को English में क्या कहेंगे?`:`जल्दी बोलो: ${q.hi}`,`'${q.hi}' वाले English word से एक छोटा sentence बोलो।`][k];
+ $$('#cue').textContent=ask;await say(ask,'hi-IN');let a=await getAnswer(cfg.accent);if(stopped)return;
+ const t=norm(q.w),good1=x=>clear(x)&&(k===3?(' '+norm(x[0])+' ').includes(' '+t+' ')&&norm(x[0]).split(' ').length>2:norm(x[0])===t);
+ if(good1(a)){await good();q.streak=(q.streak||0)+1;if(q.streak>=2)mastered.push(q);else requeue2(q);return}
+ q.streak=0;q.miss++;weak.set(q.w,q);k=0;
+ while(!stopped){$$('#cue').textContent=`${q.w} (${syl(q.w)})`;await say('साफ़ दोहराओ।','hi-IN');await say(q.w,cfg.accent,.72);await say(q.w,cfg.accent,.72);a=await getAnswer(cfg.accent);if(!a[0]||good1(a))break}
+ if(!stopped)requeue2(q)};
+const requeue2=q=>queue.splice(Math.min(2,queue.length),0,q);
+/* shared UI */
+$$('main').insertAdjacentHTML('beforeend',`<section id="v-guru" class="gl" hidden><h1>🎓 Tense Guru</h1><div class="card col"><select id="gt"></select><div id="gq"></div><div class="row"><input id="gi" placeholder="Say or type in English"><button class="btn mic" id="gm" style="flex:0">🎤</button><button class="btn" id="gs" style="flex:0">➤</button></div><div class="row"><button class="btn" id="gn">Next</button><button class="btn alt" id="gr">🔁 Repeat</button></div><div id="gf"></div></div><details class="card"><summary>❓ सवाल पूछें</summary><div class="col"><select id="al"><option value="hi-IN">Hindi</option><option value="en-IN">English</option></select><div class="row"><input id="ai" placeholder="Your doubt"><button class="btn mic" id="am" style="flex:0">🎤</button><button class="btn" id="ag" style="flex:0">Ask</button></div><div id="aa"></div><input id="key" type="password" placeholder="Claude API key (optional, for open questions)"></div></details></section>
+<section id="v-friend" class="gl" hidden><h1>💬 Best Friend</h1><div class="card col"><label><input type="checkbox" id="fa" checked style="width:auto"> Auto speak</label><div class="row"><button class="btn alt" id="fn">🎲 New topic</button><button class="btn alt" id="fh">हिंदी में समझाओ</button><button class="btn alt" id="fw">🐢 धीरे</button></div><div id="fc"></div><select id="fl"><option value="">Auto</option><option value="en-IN">English</option><option value="hi-IN">Hindi</option></select><div class="row"><input id="fi" placeholder="Talk to me"><button class="btn mic" id="fm" style="flex:0">🎤</button><button class="btn" id="fs2" style="flex:0">➤</button></div></div></section>`);
+const nb=$$('nav').children;nb[1].innerHTML='<b>🗣️</b>Vocab';$$('#v-tutor h1').textContent='🗣️ Book Vocab Interrogator';
+for(const [v,t] of [['guru','<b>🎓</b>Guru'],['friend','<b>💬</b>Friend']]){const b=document.createElement('button');b.innerHTML=t;b.onclick=()=>show(v);nb[nb.length-1].before(b)}
+const oShow=show;show=v=>{M.abort();gen++;if(v!=='tutor'&&!$$('#sess').hidden)$$('#tstop').click();oShow(v);$$('#v-guru').hidden=v!=='guru';$$('#v-friend').hidden=v!=='friend';if(v==='friend'&&!$$('#fc').children.length)topic()};
+const line=(box,text,cls)=>{const d=document.createElement('div');d.className='m '+(cls||'');d.textContent=text;const b=document.createElement('button');b.className='sk';b.textContent='🔊';b.onclick=()=>speak(text);d.append(b);$$(box).append(d);return d};
+const hinglish=s=>DEV.test(s)||/\b(samajh|kaise|matlab|kya|nahi|nahin|mujhe|hota|bolun|batao)\b/i.test(s);
+const FIX=[[/\bi am agree\b/i,'I agree','agree खुद verb है, am नहीं लगता।'],[/\bdid(n't| not) went\b/i,'did not go','did के साथ V1 आता है।'],[/\bmore better\b/i,'much better','better पहले से तुलना है।'],[/\bi am having (a|an)\b/i,'I have $1','मालिकाना हक़ के लिए have, -ing नहीं।'],[/\bsince (one|two|three|four|five|six|\d+) (hours?|days?|months?|years?)\b/i,'for $1 $2','अवधि के साथ for लगता है।'],[/\brevert back\b/i,'reply','revert back की जगह reply बोलें।'],[/\btoday morning\b/i,'this morning','today morning नहीं, this morning।'],[/\byesterday night\b/i,'last night','last night बोलते हैं।'],[/\b(he|she|it) (go|do|have)\b/i,(m,s,v)=>s+' '+{go:'goes',do:'does',have:'has'}[v.toLowerCase()],'He/She/It के साथ verb बदलता है।'],[/\b(he|she|it) don't\b/i,"$1 doesn't",'एकवचन के साथ does।'],[/\b(they|we|you) was\b/i,'$1 were','बहुवचन के साथ were।'],[/\bi (going|coming|doing)\b/i,'I am $1','-ing से पहले am चाहिए।'],[/\bdiscuss about\b/i,'discuss','discuss के बाद about नहीं।'],[/\bmarried with\b/i,'married to','married के साथ to।']];
+const fix=s=>{let out=s,tips=[];for(const [r,to,tip] of FIX)if(r.test(out)){out=out.replace(r,to);tips.push(tip)}return{out,tip:tips[0]}};
+const ai=async(sys,q)=>{if(!cfg.key)return'';try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:500,system:sys,messages:[{role:'user',content:q}]})});return(await r.json()).content.filter(c=>c.type==='text').map(c=>c.text).join('')}catch(e){return''}};
+$$('#key').value=cfg.key||'';$$('#key').onchange=e=>{cfg.key=e.target.value.trim();saveCfg()};
+/* Agent 2: Tense Guru */
+const TN='Present Simple|Present Continuous|Present Perfect|Present Perfect Continuous|Past Simple|Past Continuous|Past Perfect|Past Perfect Continuous|Future Simple|Future Continuous|Future Perfect|Future Perfect Continuous'.split('|');
+const FM='do/does + V1|am/is/are + V-ing|has/have + V3|has/have + been + V-ing|did + V1 (affirmative: V2)|was/were + V-ing|had + V3|had + been + V-ing|will + V1|will + be + V-ing|will + have + V3|will + have + been + V-ing'.split('|');
+const TM='every day,रोज़|right now,अभी|already,पहले ही|for two hours,दो घंटे से|yesterday,कल|at 5 PM yesterday,कल शाम 5 बजे|before noon,दोपहर से पहले|for an hour before lunch,खाने से पहले एक घंटे से|tomorrow,कल|at this time tomorrow,कल इसी समय|by 6 PM,शाम 6 बजे तक|for an hour by noon,दोपहर तक एक घंटे से'.split('|').map(x=>x.split(','));
+const VB='go,goes,went,gone,going,to the market,बाज़ार,जा,गया,गए,जाएगा,जाएँगे|run,runs,ran,run,running,in the park,पार्क में,दौड़,दौड़ा,दौड़े,दौड़ेगा,दौड़ेंगे|walk,walks,walked,walked,walking,near the temple,मंदिर के पास,चल,चला,चले,चलेगा,चलेंगे|sleep,sleeps,slept,slept,sleeping,on the terrace,छत पर,सो,सोया,सोए,सोएगा,सोएँगे|play,plays,played,played,playing,outside,बाहर,खेल,खेला,खेले,खेलेगा,खेलेंगे'.split('|').map(x=>x.split(','));
+const SU=[['He','वह',0],['They','वे',1],['Ravi','रवि',0]];
+const build=(t,s,v,k)=>{const[S,H,p]=SU[s],x=VB[v],aux=['do','is','has','has','did','was','had','had','will','will','will','will'][t],A=p?({do:'do',is:'are',has:'have',was:'were'}[aux]||aux):(aux==='do'?'does':aux),
+ main=['',x[4],x[3],'been '+x[4],'',x[4],x[3],'been '+x[4],x[0],'be '+x[4],'have '+x[3],'have been '+x[4]][t],tail=x[5]+' '+TM[t][0],low=S==='Ravi'?S:S.toLowerCase(),
+ aff=`${S} ${t===0?x[p?0:1]:t===4?x[2]:A+' '+main} ${tail}.`,base=main||x[0],
+ en=[aff,`${S} ${A} not ${base} ${tail}.`,`${A} ${low} ${base} ${tail}?`,`Why ${A} ${low} ${base} ${tail}?`][k],w=x[7],r=p?'रहे':'रहा',c=p?'चुके':'चुका',th=p?'थे':'था',hg=p?'होंगे':'होगा',h=p?'हैं':'है',
+ hv=[w+(p?'ते ':'ता ')+h,`${w} ${r} ${h}`,`${w} ${c} ${h}`,`${w} ${r} ${h}`,x[p?9:8],`${w} ${r} ${th}`,`${w} ${c} ${th}`,`${w} ${r} ${th}`,x[p?11:10],`${w} ${r} ${hg}`,`${w} ${c} ${hg}`,`${w} ${r} ${hg}`][t];
+ return{t,en:en[0].toUpperCase()+en.slice(1),q:k?`${['','Negative','Yes/No question','WH question (Why)'][k]} बनाओ: ${aff}`:`English में बोलो: ${H} ${TM[t][1]} ${x[6]} ${hv}।`}};
+const EX=[[3,'Fix: I am living here since 2020.','I have been living here since 2020.'],[3,'Fix: She has been working since three hours.','She has been working for three hours.'],[4,'Fix: He did not wrote the letter.','He did not write the letter.'],[2,'Fix: I have ate my food.','I have eaten my food.'],[6,'English में बोलो: हमारे पहुँचने से पहले ट्रेन जा चुकी थी।','The train had left before we arrived.'],[5,'English में बोलो: जब फ़ोन बजा तब मैं सो रहा था।','I was sleeping when the phone rang.'],[8,'English में बोलो: अगर बारिश हुई तो मैं घर पर रहूँगा।','If it rains, I will stay at home.']];
+const deck=[];for(let t=0;t<12;t++)for(let s=0;s<3;s++)for(let v=0;v<5;v++)for(let k=0;k<4;k++)deck.push(`${t}.${s}.${v}.${k}`);EX.forEach((e,i)=>deck.push(`${e[0]}.x.${i}`));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let G,used=load('guruDeck');
+$$('#gt').innerHTML='<option value="">All 12 tenses</option>'+TN.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+const next=()=>{const f=$$('#gt').value,pool=deck.filter(d=>!f||d.split('.')[0]===f);let left=pool.filter(d=>!used.includes(d));if(!left.length){used=used.filter(d=>!pool.includes(d));left=pool}
+ const id=left[Math.random()*left.length|0],a=id.split('.');used.push(id);store('guruDeck',used);
+ G=a[1]==='x'?{t:+a[0],q:EX[a[2]][1],en:EX[a[2]][2]}:build(...a.map(Number));$$('#gq').textContent=G.q;$$('#gi').value='';$$('#gf').textContent='';speak(G.q)};
+const same=s=>norm(s.replace(/won't/gi,'will not').replace(/n['’]t\b/gi,' not').replace(/['’]ll\b/gi,' will').replace(/\bi['’]m\b/gi,'I am'));
+const check=v=>{if(!G||!v.trim())return;if(/^(repeat|दोहराओ)/i.test(v.trim()))return speak(G.q);const right=same(v)===same(G.en),msg=right?'✅ सही! Next दबाओ।':`यह ${TN[G.t]} है। Formula: ${FM[G.t]}। सही: ${G.en}`;$$('#gf').textContent=msg;speak(msg)};
+$$('#gn').onclick=next;$$('#gr').onclick=()=>G&&speak(G.q);$$('#gs').onclick=()=>check($$('#gi').value);$$('#gm').onclick=e=>M.start(e.currentTarget,cfg.accent,a=>{$$('#gi').value=a[0];check(a[0])});
+const doubt=async()=>{const q=$$('#ai').value.trim();if(!q)return;let a=await ai('English tense tutor for a Hindi speaker. Answer the question in one or two English lines, then explain in two Hindi lines.',q);
+ if(!a){const f=fix(q),i=TN.findIndex(n=>q.toLowerCase().includes(n.toLowerCase()));a=f.tip?`${f.out}. ${f.tip}`:i>=0?`${TN[i]}: ${FM[i]}`:'इस सवाल का offline जवाब नहीं है। Tense का नाम पूछो या API key डालो।'}
+ $$('#aa').textContent='';line('#aa',a);speak(a)};
+$$('#ag').onclick=doubt;$$('#am').onclick=e=>M.start(e.currentTarget,$$('#al').value,a=>{$$('#ai').value=a[0];doubt()});
+/* Agent 3: friend */
+const TP='morning routine,सुबह की दिनचर्या|market bargaining,बाज़ार में मोलभाव|train travel,ट्रेन का सफ़र|a doctor visit,डॉक्टर के पास जाना|phone manners,फ़ोन पर बात|office meetings,ऑफ़िस मीटिंग|job interviews,नौकरी का इंटरव्यू|ordering food,खाना मँगाना|UPI problems,UPI की दिक्कत|your neighbours,पड़ोसी|the weather,मौसम|weekend trips,वीकेंड घूमना|phone repair,फ़ोन ठीक कराना|festivals,त्योहार|fitness,सेहत|renting a room,कमरा किराए पर लेना|returning a bad product,खराब सामान लौटाना|college life,कॉलेज|traffic,ट्रैफ़िक|movies,फ़िल्में|cooking,खाना बनाना|family dinners,परिवार के साथ खाना|time management,समय का इस्तेमाल|saving money,पैसे बचाना|online delivery,ऑनलाइन डिलीवरी|disagreements,असहमति|asking directions,रास्ता पूछना|making complaints,शिकायत करना|compliments,तारीफ़|future goals,भविष्य के लक्ष्य'.split('|').map(x=>x.split(','));
+const FU=[['What comes to your mind about {}?','{} के बारे में तुम क्या सोचते हो?','I think it is important because...'],['Tell me about the last time {} mattered to you.','पिछली बार {} कब ज़रूरी लगा?','Last week, I...'],['What problem can happen with {}?','{} में क्या दिक्कत आ सकती है?','Sometimes the problem is...'],['How would you politely ask for help with {}?','{} में विनम्रता से मदद कैसे माँगोगे?','Could you please help me with...?'],['What would you do next about {}?','आगे {} के लिए क्या करोगे?','Next, I will...']];
+let T,n=0,last;
+const fsay=(t,cls)=>{line('#fc',t,cls);if($$('#fa').checked)speak(t)};
+const ask=()=>{const f=FU[n%5];last={en:f[0].replace('{}',T[0]),hi:f[1].replace('{}',T[1]),s:f[2]};n++;return last.en};
+const topic=()=>{let u=load('usedSpeakingTopics');if(u.length>=TP.length)u=[];const l=TP.map((_,i)=>i).filter(i=>!u.includes(i)),i=l[Math.random()*l.length|0];u.push(i);store('usedSpeakingTopics',u);T=TP[i];n=0;fsay(`Hey! Let's talk about ${T[0]}. ${ask()}`)};
+const explain=()=>{if(last)fsay(`मतलब: ${last.hi} ऐसे बोलो: ${last.s}`)};
+let wasHi=false;
+const send=async v=>{v=v.trim();if(!v)return;if(!T)topic();$$('#fi').value='';line('#fc',v,'u');wasHi=hinglish(v);
+ const isQ=/\?$|^(what|why|how|when|where|who|do|does|did|are|is|can|could|will|have)\b|(क्या|क्यों|कैसे)/i.test(v),help=/समझ|samajh|matlab|kaise bol/i.test(v);
+ if(!wasHi){const f=fix(v);if(f.tip)fsay(`आपने कहा: ${v} बेहतर तरीका: ${f.out} ${f.tip}`)}
+ if(help)return explain();
+ const r=await ai(`You are a warm close friend practising English with a Hindi speaker. Topic: ${T[0]}. You asked: ${last.en} Answer any question of theirs first, gently fix English mistakes, then ask one follow-up. If they use Hindi or Hinglish, explain in Hindi and give the English line to say. Under 60 words.`,v);
+ if(r){last={en:r,hi:last.hi,s:last.s};return fsay(r)}
+ if(wasHi&&!isQ)return explain();
+ let a='';if(isQ)a=/how are you|कैसे हो|kaise ho/i.test(v)?"I'm good, thanks for asking! ":/your name/i.test(v)?"I'm your practice buddy. ":'Good question! I can only answer that properly with an API key. ';
+ else a='Nice, thanks for sharing. ';
+ if(n>=5){fsay(a);topic()}else fsay(a+ask())};
+$$('#fn').onclick=topic;$$('#fh').onclick=explain;$$('#fw').onclick=()=>last&&speak(last.en,0,.72);$$('#fs2').onclick=()=>send($$('#fi').value);$$('#fi').onkeydown=e=>{if(e.key==='Enter')send(e.target.value)};
+$$('#fm').onclick=e=>M.start(e.currentTarget,$$('#fl').value||(wasHi?'hi-IN':cfg.accent),a=>send(a[0]));
+})();
+</script>
+</body></html>
