@@ -1,0 +1,17 @@
+{
+  "name": "Bolti Kitaab",
+  "short_name": "Bolti Kitaab",
+  "start_url": "/Bolti-Kitaab/",
+  "scope": "/Bolti-Kitaab/",
+  "display": "standalone",
+  "background_color": "#1E1914",
+  "theme_color": "#1E1914",
+  "icons": [
+    {
+      "src": "/Bolti-Kitaab/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
